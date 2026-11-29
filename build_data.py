@@ -302,20 +302,24 @@ def notify_card(it: dict, dst: Path) -> bool:
     g.ellipse((640, -260, 1400, 420), fill=(40, 110, 200, 70))
     bg = Image.alpha_composite(bg, gl.filter(ImageFilter.GaussianBlur(120))).convert("RGB")
     d = ImageDraw.Draw(bg, "RGBA")   # на RGB-картинке полупрозрачное рисование смешивается правильно
-    # радар: круги и сектор-луч вокруг плитки
+    # «око бури»: ледяной вихрь закручивается вокруг плитки, сверху фиолетовый отсвет
+    import random
     cx, cy = 300, 372
-    for r in (150, 240, 330, 420, 510):
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(140, 215, 255, 16), width=2)
-    beam = Image.new("RGBA", (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(beam)
-    for k in range(40):
-        a = -70 + k * 1.1
-        bd.pieslice((cx - 520, cy - 520, cx + 520, cy + 520), a, a + 1.2, fill=(140, 215, 255, int(2 + k * 1.3)))
-    bg = Image.alpha_composite(bg.convert("RGBA"), beam.filter(ImageFilter.GaussianBlur(2))).convert("RGB")
+    rnd = random.Random(7)
+    sw = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sw)
+    for _ in range(900):
+        u = rnd.random(); r = 120 + u ** 1.2 * 560; a0 = rnd.random() * 6.283 + (1 - u) * 5.2
+        ln = 0.10 + rnd.random() * 0.12; al = int((40 + 90 * (1 - u)) * min(1, u * 5))
+        col = (200, 170, 255, al) if rnd.random() < .15 else (130 + int(rnd.random() * 60), 205, 255, al)
+        sd.arc((cx - r, cy - r * .92, cx + r, cy + r * .92), math.degrees(a0), math.degrees(a0 + ln), fill=col, width=2 if u < .5 else 1)
+    bg = Image.alpha_composite(bg.convert("RGBA"), sw).convert("RGB")
+    vg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(vg).ellipse((760, -260, 1400, 380), fill=(120, 90, 255, 70))
+    bg = Image.alpha_composite(bg.convert("RGBA"), vg.filter(ImageFilter.GaussianBlur(120))).convert("RGB")
     d = ImageDraw.Draw(bg, "RGBA")
     # снег
-    import random
     rnd = random.Random(hash(it.get("id", "")) & 0xffff)
-    for _ in range(70):
+    for _ in range(40):
         x, y, s = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(1.2, 3.2)
         d.ellipse((x - s, y - s, x + s, y + s), fill=(255, 255, 255, rnd.randint(40, 120)))
     # плитка предмета, слегка наклонённая
