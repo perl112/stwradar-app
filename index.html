@@ -353,7 +353,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* ===== 27.11: полноэкранный режим, плавность на телефоне, фильтры, карточка предмета ===== */
 :root{--top:0px}
 body.full .bar{top:var(--top)}
-body.full::after{content:"";position:fixed;left:0;right:0;top:0;height:var(--top);background:linear-gradient(var(--tc),var(--tc)),var(--bg);z-index:6;pointer-events:none}
+body.full::after{content:"";position:fixed;left:0;right:0;top:0;height:var(--top);background:var(--tg) 0 0/100% 100vh no-repeat,var(--bg);z-index:6;pointer-events:none}
 body.full header{padding-top:calc(12px + var(--top))}
 body.full .pane{max-height:calc(100vh - var(--top) - 8px)}
 /* телефон: без размытий и тяжёлых теней — они и тормозили скролл */
@@ -463,13 +463,18 @@ details.more .desc{margin:0 0 6px}
 .snav button.on{background:#3d8bff;border-color:#3d8bff;color:#fff;box-shadow:0 4px 14px -6px #3d8bff}
 /* фон в цвет раздела: отдельный слой + подсветка липкой панели, цвет плавно перетекает */
 @property --tc{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
-:root{transition:--tc .7s ease}
-/* панель того же цвета, что и фон под ней: перехода (тёмной полосы) нет вообще */
-.bar{background-color:var(--bg)!important;background-image:linear-gradient(var(--tc),var(--tc))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-@media(min-width:900px){.bar{box-shadow:none!important;clip-path:none!important}.bar::before{content:"";position:absolute;inset:0 -100vmax;z-index:-1;background-color:var(--bg);background-image:linear-gradient(var(--tc),var(--tc))}}
-.gsec b{text-shadow:0 0 22px var(--tc)}
-#tint{position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:transparent;transition:background-color .7s ease;
- -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 45%,rgba(0,0,0,.35) 80%,rgba(0,0,0,.15) 100%);mask-image:linear-gradient(180deg,#000 0%,#000 45%,rgba(0,0,0,.35) 80%,rgba(0,0,0,.15) 100%)}
+@property --ta{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+@property --tb{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+:root{transition:--tc .8s ease,--ta .8s ease,--tb .8s ease;--tg:linear-gradient(180deg,var(--ta) 0%,var(--ta) 10%,var(--tb) 48%,transparent 88%)}
+/* градиент раздела: сверху цвет раздела, ниже перетекает в соседний оттенок; липкая панель берёт тот же кусок градиента — шва нет */
+.bar{background-color:var(--bg)!important;background-image:var(--tg)!important;background-size:100% 100vh!important;background-repeat:no-repeat!important;background-position:0 0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.full .bar{background-position:0 calc(0px - var(--top))!important}
+@media(min-width:900px){.bar{box-shadow:none!important;clip-path:none!important}.bar::before{content:"";position:absolute;inset:0 -100vmax;z-index:-1;background-color:var(--bg);background-image:var(--tg);background-size:100% 100vh;background-repeat:no-repeat}body.full .bar::before{background-position:0 calc(0px - var(--top))}}
+.gsec b{text-shadow:0 0 22px var(--ta)}
+#tint{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(55% 32% at 94% 60%,var(--tb),transparent 72%),
+ radial-gradient(55% 30% at 4% 84%,var(--ta),transparent 72%),
+ var(--tg)}
 .bd.n{background:#ffe94a;color:#1a1400;font-style:italic;font-weight:900;letter-spacing:.03em;box-shadow:0 2px 8px -2px #ffe94a99}
 
 /* вкладки в стиле iOS: стеклянная панель и ползунок, который едет к выбранной вкладке */
@@ -624,7 +629,7 @@ try {
 const inTg = !!(tg && (INIT || (tg.platform && tg.platform !== "unknown")));
 const canSync = !!INIT;
 // ---------- самообновление: телега любит держать старую версию страницы в кэше
-const BUILD = "2026-11-29f";
+const BUILD = "2026-11-29g";
 fetch("index.html?nocache=" + Date.now(), { cache: "no-store" }).then(r => r.text()).then(t => {
   const m = t.match(/const BUILD = "([^"]+)"/);
   if (m && m[1] !== BUILD) {
@@ -1066,13 +1071,19 @@ function render() {
 // ---------- кнопки-разделы под поиском и фон в цвет раздела
 let navList = [], navOn = "", navForce = null;
 // цвета разделов из игры часто почти чёрные — делаем из них заметный, но мягкий оттенок
-function tintOf(h, al) {
+function setTint(h) {
+  const r = document.documentElement.style;
+  if (!h) { ["--tc", "--ta", "--tb"].forEach(k => r.setProperty(k, "rgba(0,0,0,0)")); return; }
+  r.setProperty("--ta", tintOf(h, .34)); r.setProperty("--tb", tintOf(h, .26, 50)); r.setProperty("--tc", tintOf(h, .34));
+}
+function tintOf(h, al, shift) {
   const n = parseInt(String(h).slice(1, 7), 16); if (isNaN(n)) return "transparent";
   let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let hh = 0, ss = 0; const l = (mx + mn) / 2;
   if (mx !== mn) { const d = mx - mn; ss = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
     hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; }
-  return "hsla(" + Math.round(hh) + "," + Math.round(Math.max(ss, .55) * 100) + "%,42%," + (al || .5) + ")";
+  if (shift) { let d = ((265 - hh + 540) % 360) - 180; hh += Math.max(-shift, Math.min(shift, d * .45)); }   // второй цвет — шаг к фиолетовому оттенку бури
+  return "hsla(" + Math.round((hh + 360) % 360) + "," + Math.round(Math.max(ss, .55) * 100) + "%,42%," + (al || .5) + ")";
 }
 function paintNav(nav) {
   navList = nav; const el = $("snav");
@@ -1081,7 +1092,7 @@ function paintNav(nav) {
   navOn = ""; navTick();
 }
 function navTick() {
-  if (!navList.length) { $("tint").style.backgroundColor = "transparent"; document.documentElement.style.setProperty("--tc", "rgba(0,0,0,0)"); navOn = ""; return; }
+  if (!navList.length) { setTint(null); navOn = ""; return; }
   const lim = $("bar").getBoundingClientRect().bottom + 24;
   let cur = navList[0];
   for (const n of navList) { const a = document.getElementById(n[0]); if (a && a.getBoundingClientRect().top <= lim) cur = n; else break; }
@@ -1093,7 +1104,7 @@ function navTick() {
   }
   if (cur[0] === navOn) return;
   navOn = cur[0];
-  $("tint").style.backgroundColor = tintOf(cur[2], .32); document.documentElement.style.setProperty("--tc", tintOf(cur[2], .32));
+  setTint(cur[2]);
   const el = $("snav"), b = el.querySelector('[data-to="' + cur[0] + '"]');
   el.querySelectorAll(".on").forEach(x => x.classList.remove("on"));
   if (b) { b.classList.add("on"); const x = b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2; el.scrollTo({ left: Math.max(0, x), behavior: "smooth" }); }
