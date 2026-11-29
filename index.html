@@ -444,6 +444,51 @@ details.more .desc{margin:0 0 6px}
 .parts.row .part{flex:0 0 78px;scroll-snap-align:start;font-size:11px}
 .parts.row .part img{border-radius:12px;background:radial-gradient(90% 90% at 50% 20%,var(--c1,#ffffff14),var(--c2,#ffffff08));border:1px solid #ffffff1a}
 @media(hover:hover){.parts.row{scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}.parts.row::-webkit-scrollbar{display:block;height:6px}.parts.row::-webkit-scrollbar-thumb{background:#ffffff30;border-radius:3px}}
+
+/* как в игровом магазине: широкие плитки, разделы по центру, кнопки-разделы, фон в цвет раздела */
+.grid.sized{grid-auto-flow:row dense}
+.grid>.it.w{grid-column:span 2}
+.it.w .art{aspect-ratio:1.7/1}
+.it.w .art img{object-fit:cover;object-position:50% 22%}
+.it.w .nm{font-size:17px;right:40%}
+.gsec{display:flex;align-items:center;justify-content:center;gap:12px;margin:26px 16px 12px;text-align:center}
+.gsec::before,.gsec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ffffff40)}
+.gsec::after{background:linear-gradient(270deg,transparent,#ffffff40)}
+.gsec b{font-size:17px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-style:italic;max-width:75%;line-height:1.15}
+.gsec span{order:3;flex:none;color:var(--mut);font-size:12px;font-weight:800;background:#ffffff0d;border-radius:9px;padding:2px 8px;margin-left:-4px}
+.gsec::after{order:4}
+.anc{height:0;scroll-margin-top:0}
+.snav{display:flex;gap:7px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none;scroll-behavior:smooth}
+.snav::-webkit-scrollbar{display:none}
+.snav button{flex:none;height:32px;padding:0 13px;border-radius:16px;border:1px solid var(--line);background:#ffffff0a;color:#cfe0f0;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.snav button.on{background:#3d8bff;border-color:#3d8bff;color:#fff;box-shadow:0 4px 14px -6px #3d8bff}
+body{--tint:transparent}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--tint) 38%,transparent),transparent 70%);transition:background 0.6s}
+body.full::after{z-index:6;inset:auto 0 auto 0;top:0;height:var(--top);background:#0c1a2a}
+.bd.n{background:#ffe94a;color:#1a1400;font-style:italic;font-weight:900;letter-spacing:.03em;box-shadow:0 2px 8px -2px #ffe94a99}
+
+/* вкладки в стиле iOS: стеклянная панель и ползунок, который едет к выбранной вкладке */
+.tabs{position:relative;isolation:isolate;background:linear-gradient(180deg,#ffffff17,#ffffff08);border:1px solid #ffffff1f;box-shadow:inset 0 1px 0 #ffffff26,0 8px 24px -14px #000c}
+@media(hover:hover){.tabs{backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}}
+.tabi{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:12px;z-index:0;pointer-events:none;
+ background:linear-gradient(180deg,#c4ecff,#86d0f8);box-shadow:inset 0 1px 0 #ffffffb0,inset 0 -1px 0 #4aa8e066,0 6px 18px -6px #8cd7ffaa;
+ transition:transform .42s cubic-bezier(.3,1.25,.45,1),width .42s cubic-bezier(.3,1.25,.45,1);will-change:transform}
+.tab{z-index:1;transition:color .25s}
+.tab.on{background:transparent!important;box-shadow:none!important;color:#06263c}
+.tab:active{transform:scale(.96)}
+#list.in-r{animation:inR .3s cubic-bezier(.2,.8,.2,1)}#list.in-l{animation:inL .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes inR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tabi{transition:none}#list.in-r,#list.in-l{animation:none}}
+
+/* избранное: кнопки по типам */
+.favk{display:flex;gap:7px;overflow-x:auto;margin:14px 0 0;padding:0 16px 2px;scrollbar-width:none}
+.favk::-webkit-scrollbar{display:none}
+.favk button{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:#ffffff0a;color:#cfe0f0;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.favk button small{color:var(--mut);font-weight:700;font-size:12px}
+.favk button.on{background:#3d8bff;border-color:#3d8bff;color:#fff;box-shadow:0 4px 14px -6px #3d8bff}.favk button.on small{color:#dbeaff}
+.favk .ti{width:15px;height:15px}
+@media(hover:hover){.favk{scrollbar-width:thin}}
 </style>
 </head>
 <body>
@@ -455,10 +500,10 @@ details.more .desc{margin:0 0 6px}
 <div class="wrap">
 <header>
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 20 28"><path d="M13 0 1 16h7l-3 12L19 10h-7z" fill="#fff"/></svg></div>
-  <div><div class="brand">Storm Radar</div><h1 id="title">Магазин Fortnite</h1><div class="sub" id="date">загружаю…</div><div class="timer" id="timer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>новый магазин через</span><b id="tleft">--:--:--</b></div></div>
+  <div><div class="brand">Storm Radar</div><h1 id="title">Магазин Fortnite</h1><div class="sub" id="date">загружаю…</div><div class="timer" id="timer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>обновление через</span><b id="tleft">--:--:--</b></div></div>
   <button class="fs" id="fs" hidden aria-label="На весь экран"><svg viewBox="0 0 24 24" class="fs-on"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg viewBox="0 0 24 24" class="fs-off"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 </header>
-<nav class="tabs">
+<nav class="tabs" id="tabs"><i class="tabi" id="tabi" aria-hidden="true"></i>
   <button class="tab on" id="tShop">Сегодня</button>
   <button class="tab" id="tAll">Каталог</button>
   <button class="tab" id="tPacks">Наборы</button>
@@ -469,7 +514,7 @@ details.more .desc{margin:0 0 6px}
     <svg viewBox="0 0 24 24" fill="none" stroke="#cfe6ff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
     <input class="search" id="q" type="search" placeholder="Найти в магазине" autocomplete="off" enterkeyhint="search">
   </div>
-  <div class="fbar" id="fbar"><button class="fbtn" id="fbtn"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Фильтры<b id="fcnt" hidden>0</b></button><span class="fsum" id="fsum"></span><button class="freset" id="freset" hidden>Сбросить</button></div>
+  <div class="fbar" id="fbar"><button class="fbtn" id="fbtn"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Фильтры<b id="fcnt" hidden>0</b></button><span class="fsum" id="fsum"></span><button class="freset" id="freset" hidden>Сбросить</button></div><div class="snav" id="snav" hidden></div>
 </div>
 <main id="list"></main>
 <div id="more"></div>
@@ -549,7 +594,7 @@ try {
 const inTg = !!(tg && (INIT || (tg.platform && tg.platform !== "unknown")));
 const canSync = !!INIT;
 // ---------- самообновление: телега любит держать старую версию страницы в кэше
-const BUILD = "2026-11-27g";
+const BUILD = "2026-11-29b";
 fetch("index.html?nocache=" + Date.now(), { cache: "no-store" }).then(r => r.text()).then(t => {
   const m = t.match(/const BUILD = "([^"]+)"/);
   if (m && m[1] !== BUILD) {
@@ -703,11 +748,19 @@ const fromCat = c => ({ id: c.id, keys: [c.id], name: c.n, kind: c.k, typeName: 
   img: c.b || c.i, thumb: c.i, src: c.o || [], intro: c.in || "", lastSeen: c.h, times: c.c, firstSeen: c.f, c1: c.c1 || "#22456a", c2: c.c2 || "#11243b", rb: c.c1 });
 let catIdx = null;
 const catById = id => { if (!catalog || !id) return null; if (!catIdx) { catIdx = new Map(); catalog.forEach(c => catIdx.set(c.id.toLowerCase(), c)); } return catIdx.get(String(id).toLowerCase()) || null; };
+const KIND_BY_ID = [[/^cid_/i, "outfit"], [/^eid_/i, "emote"], [/^(pickaxe_|defaultpickaxe)/i, "pickaxe"], [/^glider_/i, "glider"], [/^(bid_|backpack_)/i, "backpack"],
+  [/^wrap_/i, "wrap"], [/^(shoes_|sneaker)/i, "shoe"], [/^trails_/i, "contrail"], [/^(musicpack_|sparks_song)/i, "music"], [/^lsid_/i, "loadingscreen"]];
+function favKind(f) {
+  const s = ownShop.get(f.id); if (s) return kindN(s.kind);
+  const c = catById(f.id); if (c) return kindN(c.k);
+  const m = KIND_BY_ID.find(([re]) => re.test(f.id || "")); return m ? m[1] : "other";
+}
+let favKindSel = "all";
 const fromShop = it => ({ ...it, thumb: it.th || it.img });   // в сетке — лёгкая картинка, в карточке — крупная
 
 function badge(it, mode) {
   if (mode !== "shop") return inShop.has(it.id) ? '<span class="bd s">в магазине</span>' : "";
-  if (it.isNew) return '<span class="bd n">НОВИНКА</span>';
+  if (it.isNew) return '<span class="bd n">НОВИНКА!</span>';
   if (it.returned) return '<span class="bd ' + (it.days >= 365 ? "y" : "r") + '">↺ ' + it.days + ' дн.</span>';
   return "";
 }
@@ -716,22 +769,22 @@ const VB_SVG = '<svg class="vb" viewBox="0 0 24 24" aria-label="В-баксы"><
   '<circle cx="12" cy="12" r="10.5" fill="url(#vbg)" stroke="#0b2a55" stroke-width="1.5"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#e9f8ff" stroke-width="1.3" opacity=".75"/>' +
   '<path d="M7.6 7.4h2.6l1.8 5.6 1.8-5.6h2.6L13.3 16.6h-2.6z" fill="#fff" stroke="#0b2a55" stroke-width=".8" stroke-linejoin="round"/></svg>';
 const vb = () => VB_SVG;
-function card(it, mode) {
+function card(it, mode, wide) {
   const s = mode === "shop" ? it : ownShop.get(it.id);
   const inB = !s && mode !== "shop" ? inShop.get(it.id) : null;
   const rb = it.rb || it.c1;
-  const pic = it.thumb || it.img;
+  const pic = wide ? (it.img || it.thumb) : (it.thumb || it.img);   // широкой плитке — крупная картинка
   const bottom = s
     ? '<span class="pr">' + vb() + s.price + '</span>' + (s.regular > s.price ? '<span class="off">−' + Math.round((1 - s.price / s.regular) * 100) + '%</span>' : "") + (s.out ? '<span class="till">до ' + fmt(Date.parse(s.out)) + '</span>' : "")
     : inB ? '<span class="till m">в магазине в наборе</span>'
     : '<span class="till m">' + (it.lastSeen ? "был " + fmt(dayOf(it.lastSeen), true) : "не продавался") + '</span>';
-  return '<button class="it" data-id="' + esc(it.id) + '" style="--c1:' + it.c1 + ';--c2:' + it.c2 + ';--b:' + rb + ';--g:' + rb + '">' +
+  return '<button class="it' + (wide ? " w" : "") + '" data-id="' + esc(it.id) + '" style="--c1:' + it.c1 + ';--c2:' + it.c2 + ';--b:' + rb + ';--g:' + rb + '">' +
     '<div class="art">' + (pic ? '<img loading="lazy" decoding="async" src="' + esc(pic) + '"' + (pic !== it.img && it.img ? ' data-alt="' + esc(it.img) + '"' + (it.alt ? ' data-alt2="' + esc(it.alt) + '"' : "") : it.alt ? ' data-alt="' + esc(it.alt) + '"' : "") + ' alt="">' : "") + badge(it, mode) +
     '<span class="hrt' + (fav[it.keys[0]] ? " on" : "") + '" role="button" aria-label="В избранное" data-h="1">' + IC.heart + '</span>' + '<div class="nm">' + (it.kind === "bundle" ? '<small class="nbd">набор' + (it.parts && it.parts.length ? ' · ' + it.parts.length + ' ' + plural(it.parts.length, "предмет", "предмета", "предметов") : "") + '</small>'
       : mode === "shop" && it.n > 1 ? '<small class="nbd g">комплект · ' + it.n + '</small>' : "") + esc(it.name) + '</div></div>' +
     '<div class="info">' + bottom + '</div></button>';
 }
-const grid = (items, mode) => '<div class="grid">' + items.map(i => card(i, mode)).join("") + '</div>';
+const grid = (items, mode, sized) => '<div class="grid' + (sized ? " sized" : "") + '">' + items.map(i => card(i, mode, sized && i.tw >= 2)).join("") + '</div>';
 const sec = (title, n, ico, sub) => '<div class="sec">' + (ico && SECI[ico] ? '<i style="--sc:' + SECI[ico][1] + '">' + SECI[ico][0] + '</i>' : "") + '<div>' + title + (sub ? '<small>' + sub + '</small>' : "") + '</div><span>' + n + '</span></div>';
 const SRC_ICO = {};
 const SECI = {new:['<svg viewBox="0 0 24 24"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg>',"#7cf0b0"],back:['<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg>',"#ffd166"],bundle:['<svg viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5-.5S12 7 12 7zm0 0c2-4 6-3 5-.5S12 7 12 7z"/></svg>',"#ff9bd1"],outfit:['<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 21v-4a6 6 0 0 1 12 0v4"/></svg>',"#8cd7ff"],emote:['<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg>',"#c59bff"],pickaxe:['<svg viewBox="0 0 24 24"><path d="M14 6l4 4M4 20l9-9M9 4c4-1 9 0 11 6-3-2-6-3-11-6z"/></svg>',"#ffb37a"],glider:['<svg viewBox="0 0 24 24"><path d="M2 9c6-5 14-5 20 0l-10 3zM12 12v8M9 20h6"/></svg>',"#9be7ff"],backpack:['<svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 0 1 10 0v12H7zM9 4h6M9 14h6"/></svg>',"#ffd88c"],wrap:['<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg>',"#ff8fa3"],shoe:['<svg viewBox="0 0 24 24"><path d="M3 16h18v3H3zM3 16l1-8 5 2 3 3 7 1 2 2"/></svg>',"#b6f09c"],contrail:['<svg viewBox="0 0 24 24"><path d="M3 17c4 0 5-10 10-10M7 20c4 0 5-7 9-7M17 4l3 3-3 3"/></svg>',"#a7b8ff"],music:['<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg>',"#c59bff"],other:['<svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg>',"#b3c8dc"],cart:['<svg viewBox="0 0 24 24"><path d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/></svg>',"#7cf0b0"],wait:['<svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg>',"#ffd166"],card:['<svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>',"#ffd166"],archive:['<svg viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>',"#b3c8dc"]};
@@ -913,20 +966,28 @@ function render() {
   $("cnt").textContent = n > 99 ? "99+" : n; $("cnt").classList.toggle("z", !n);
   $("bar").hidden = view === "packs" || (view === "mine" && n < 13);   // в избранном поиск нужен, когда предметов много
   $("fbar").hidden = view === "mine";
+  if (view !== "shop") paintNav([]);
   empty.hidden = true;
 
   if (view === "mine") {
     const l = Object.values(fav).map(f => { const s = ownShop.get(f.id); return s ? { ...fromShop(s), id: f.id } : { id: f.id, keys: [f.id], name: f.name, thumb: f.img, lastSeen: f.last, c1: f.c1 || "#22456a", c2: f.c2 || "#11243b", rb: f.c1 }; });
     const q = query.trim().toLowerCase();
-    const lf = q ? l.filter(i => (i.name || "").toLowerCase().includes(q)) : l;
+    // кнопки по типам: скины, эмоции, кирки…
+    const kinds = {}; l.forEach(i => { i._k = favKind(i); kinds[i._k] = (kinds[i._k] || 0) + 1; });
+    const kl = F_KINDS.filter(([k]) => kinds[k]);
+    if (favKindSel !== "all" && !kinds[favKindSel]) favKindSel = "all";
+    const chipsHtml = kl.length > 1 ? '<div class="favk" id="favk"><button class="' + (favKindSel === "all" ? "on" : "") + '" data-k="all">Все <small>' + l.length + '</small></button>' +
+      kl.map(([k, t]) => '<button class="' + (favKindSel === k ? "on" : "") + '" data-k="' + k + '">' + tIco(k) + t + ' <small>' + kinds[k] + '</small></button>').join("") + '</div>' : "";
+    const lf = l.filter(i => (favKindSel === "all" || i._k === favKindSel) && (!q || (i.name || "").toLowerCase().includes(q)));
     const now = lf.filter(i => inShop.has(i.id));
     const wait = lf.filter(i => !inShop.has(i.id)).sort((a, b) => String(b.lastSeen || "").localeCompare(String(a.lastSeen || "")));
     const ws = wait.slice(0, favShown), rest = wait.length - ws.length;
-    list.innerHTML = (now.length ? sec("Уже в магазине", now.length, "cart", "можно покупать прямо сейчас") + grid(now, "fav") : "") +
+    list.innerHTML = chipsHtml + (now.length ? sec("Уже в магазине", now.length, "cart", "можно покупать прямо сейчас") + grid(now, "fav") : "") +
       (wait.length ? sec("Ждём в магазине", wait.length, "wait", "бот напишет, когда появятся") + grid(ws, "fav") +
         (rest > 0 ? '<button class="moreb" id="favMore">Показать ещё ' + Math.min(rest, FAV_PAGE) + ' <small>из ' + rest + '</small></button>' : "") : "") +
-      (q && !lf.length && l.length ? '<div class="empty" style="display:block"><b>Ничего не нашлось</b><p>В избранном нет «' + esc(query) + '»</p></div>' : "");
+      (!lf.length && l.length ? '<div class="empty" style="display:block"><b>Ничего не нашлось</b><p>' + (q ? 'В избранном нет «' + esc(query) + '»' : "Здесь пока пусто") + '</p></div>' : "");
     if (l.length) list.insertAdjacentHTML("beforeend", '<div class="syncst' + (syncBad ? ' bad' : '') + '" id="syncst">' + esc(syncSt || "…") + '</div>');
+    if ($("favk")) $("favk").onclick = e => { const b = e.target.closest("[data-k]"); if (!b || b.dataset.k === favKindSel) return; favKindSel = b.dataset.k; favShown = FAV_PAGE; haptic("sel"); const sc = $("favk").scrollLeft; render(); if ($("favk")) $("favk").scrollLeft = sc; };
     if ($("favMore")) $("favMore").onclick = () => { favShown += FAV_PAGE; haptic("sel"); render(); };
     if (!l.length) { empty.hidden = false; empty.innerHTML = '<div class="ill">' + IC.heart + '</div><b>В избранном пусто</b><p>Нажми на сердечко на любом предмете — бот напишет тебе, как только он появится в магазине.</p>'; }
     return;
@@ -948,23 +1009,66 @@ function render() {
   } else {
     const l = shopList();
     if (!fActive() && !query.trim()) {
-      const parts = [], used = new Set();
-      const add = (t, arr) => { if (arr.length) { parts.push(sec(t, arr.length) + grid(arr, "shop")); arr.forEach(i => used.add(i)); } };
-      const add2 = (t, arr, ico, sub) => { if (arr.length) { parts.push(sec(t, arr.length, ico, sub) + grid(arr, "shop")); arr.forEach(i => used.add(i)); } };
+      const parts = [], used = new Set(), nav = [];
+      const secId = (t, arr) => { const id = "s" + nav.length; nav.push([id, t, arr[0] && arr[0].c1 || "#22456a"]); return id; };
+      const add2 = (t, arr, ico, sub) => { if (arr.length) { const id = secId(t.replace(/<[^>]+>/g, ""), arr); parts.push('<div class="anc" id="' + id + '"></div>' + sec(t, arr.length, ico, sub) + grid(arr, "shop")); arr.forEach(i => used.add(i)); } };
+      // раздел из игры: заголовок по центру, плитки разного размера как в игровом магазине
+      const addG = (name, arr) => { if (arr.length) { const id = secId(name, arr); parts.push('<div class="anc" id="' + id + '"></div><div class="gsec"><b>' + esc(name) + '</b><span>' + arr.length + '</span></div>' + grid(arr, "shop", true)); arr.forEach(i => used.add(i)); } };
       add2("Новинки", l.filter(i => i.isNew), "new", "впервые в магазине");
       add2("Вернулись", l.filter(i => i.returned).sort((a, b) => b.days - a.days), "back", "давно не было в магазине");
       // дальше — разделы как в самом игровом магазине (Overwatch, Ритм битвы и т.д.)
       const secs = [];
-      l.filter(i => !used.has(i)).slice().sort((a, b) => a.order - b.order).forEach(i => { const n = i.sec || ""; let g = secs.find(x => x.n === n); if (!g) secs.push(g = { n, a: [] }); g.a.push(i); });
-      secs.filter(g => g.n).forEach(g => add2('<b class="shs">' + esc(g.n) + '</b>', g.a));
+      l.filter(i => !used.has(i)).slice().sort((a, b) => a.order - b.order).forEach(i => { const n = i.sec || ""; let g = secs.find(x => x.n === n); if (!g) secs.push(g = { n, a: [], r: i.sr || 0 }); g.a.push(i); g.r = Math.max(g.r, i.sr || 0); });
+      // порядок разделов и предметов — как в игре (rank раздела, sortPriority предмета); у старых данных без них — как раньше
+      secs.sort((a, b) => (b.r - a.r));
+      secs.forEach(g => g.a.sort((a, b) => ((b.sp || 0) - (a.sp || 0)) || ((b.tw || 1) - (a.tw || 1)) || (a.order - b.order)));
+      secs.filter(g => g.n).forEach(g => addG(g.n, g.a));
       const rest = (secs.find(g => !g.n) || { a: [] }).a;
       for (const [k, t] of KINDS) add2(t, rest.filter(i => (KINDS.some(z => z[0] === i.kind) ? i.kind : "other") === k && !used.has(i)), SECI[k] ? k : "other");
       list.innerHTML = parts.join("");
-    } else list.innerHTML = l.length ? grid(l, "shop") : "";
+      paintNav(nav);
+    } else { list.innerHTML = l.length ? grid(l, "shop") : ""; paintNav([]); }
     current = l;
   }
   if (!current.length) { empty.hidden = false; empty.innerHTML = "<b>Ничего не нашлось</b><p>" + (fActive() ? 'Попробуй убрать часть фильтров. <button class="freset" onclick="document.getElementById(\'freset\').click()">Сбросить фильтры</button>' : "Попробуй другое название.") + "</p>"; }
 }
+
+// ---------- кнопки-разделы под поиском и фон в цвет раздела
+let navList = [], navOn = "", navForce = null;
+function paintNav(nav) {
+  navList = nav; const el = $("snav");
+  el.hidden = nav.length < 2;
+  el.innerHTML = nav.map(([id, t]) => '<button data-to="' + id + '">' + esc(t) + '</button>').join("");
+  navOn = ""; navTick();
+}
+function navTick() {
+  if (!navList.length) { document.body.style.removeProperty("--tint"); return; }
+  const lim = $("bar").getBoundingClientRect().bottom + 24;
+  let cur = navList[0];
+  for (const n of navList) { const a = document.getElementById(n[0]); if (a && a.getBoundingClientRect().top <= lim) cur = n; else break; }
+  if (navForce && Date.now() < navForce.t) cur = navList.find(n => n[0] === navForce.id) || cur;   // только что нажали на раздел
+  else if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+    // долистали до конца: последний раздел может так и не доехать до верха — тогда подсвечиваем тот, что виден ниже всех
+    const vis = navList.filter(n => { const a = document.getElementById(n[0]); return a && a.getBoundingClientRect().top < window.innerHeight - 80; });
+    if (vis.length) cur = vis[vis.length - 1];
+  }
+  if (cur[0] === navOn) return;
+  navOn = cur[0];
+  document.body.style.setProperty("--tint", cur[2]);
+  const el = $("snav"), b = el.querySelector('[data-to="' + cur[0] + '"]');
+  el.querySelectorAll(".on").forEach(x => x.classList.remove("on"));
+  if (b) { b.classList.add("on"); const x = b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2; el.scrollTo({ left: Math.max(0, x), behavior: "smooth" }); }
+}
+let navRaf = 0;
+window.addEventListener("scroll", () => { if (!navRaf) navRaf = requestAnimationFrame(() => { navRaf = 0; navTick(); }); }, { passive: true });
+$("snav").addEventListener("click", e => {
+  const b = e.target.closest("[data-to]"); if (!b) return;
+  const a = document.getElementById(b.dataset.to); if (!a) return;
+  haptic("sel"); navForce = { id: b.dataset.to, t: Date.now() + 900 };
+  // карточки за экраном браузер рисует «примерно», поэтому прыгаем и пару раз уточняем место
+  const go = () => { const y = a.getBoundingClientRect().top + window.scrollY - $("bar").getBoundingClientRect().height - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 0) + 4; window.scrollTo({ top: Math.max(0, y), behavior: "instant" }); };
+  go(); setTimeout(go, 60); setTimeout(go, 220); setTimeout(() => { go(); navTick(); }, 450);
+});
 
 // плавное появление картинок
 document.addEventListener("load", e => { if (e.target.tagName === "IMG") e.target.classList.add("ok"); }, true);
@@ -1167,7 +1271,7 @@ function openItem(it) {
       (srcs.length ? '<div class="lbl">Где получить</div><div class="srcs">' + srcs.map(x => '<span class="sc"><i></i>' + esc(x) + '</span>').join("") + '</div>' : "") +
       '<div class="rows">' + rows.map(([ic, a, b]) => '<div class="row">' + ic + '<span>' + a + '</span><b>' + esc(b) + '</b></div>').join("") + '</div>' +
     '</div></details>' +
-    '<button class="btn s" id="share">Поделиться с другом</button></div>';
+    '</div>';
   const paint = () => { const b = $("w"); b.className = "btn " + (on() ? "hon" : "h"); b.innerHTML = IC.heart + (on() ? "В избранном" : (s ? "Добавить в избранное" : "Сообщить, когда появится")); };
   paint();
   $("sheet").classList.add("on"); $("sheet").setAttribute("aria-hidden", "false");
@@ -1175,12 +1279,6 @@ function openItem(it) {
   $("x").onclick = close;
   $("w").onclick = () => {
     toggleFav(it, s, last); paint();
-  };
-  $("share").onclick = () => {
-    const text = s ? it.name + " сейчас в магазине Fortnite за " + s.price + " В-баксов" + (s.out ? ", до " + fmt(Date.parse(s.out)) : "")
-                   : it.name + " — узнай первым, когда появится в магазине Fortnite";
-    const url = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/stwradar") + "&text=" + encodeURIComponent(text);
-    if (inTg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
   };
   if (inTg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(close); }
   if ($("settag")) $("settag").onclick = () => { const x = $("ext"); if (x && x.firstChild) x.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -1304,14 +1402,29 @@ function loadCatalog() {
     .catch(() => { catLoading = false; toast("Не удалось загрузить каталог"); });
   return catLoading;
 }
+// ползунок под активной вкладкой (как в iOS): едет к нажатой вкладке
+const VIEWS = ["shop", "all", "packs", "mine"], TABS = ["tShop", "tAll", "tPacks", "tMine"];
+function moveTabi(anim) {
+  const t = $(TABS[VIEWS.indexOf(view)]), i = $("tabi"); if (!t || !i) return;
+  if (!anim) i.style.transition = "none";
+  const n = $("tabs"), rt = t.getBoundingClientRect(), rn = n.getBoundingClientRect();
+  i.style.width = rt.width + "px"; i.style.transform = "translateX(" + (rt.left - rn.left - n.clientLeft) + "px)";
+  if (!anim) { void i.offsetWidth; i.style.transition = ""; }
+}
+window.addEventListener("resize", () => moveTabi(false));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveTabi(false));
 function setView(v) {
   if (v === view) return;
-  view = v; flt = F0(); query = ""; shown = PAGE; favShown = FAV_PAGE; $("q").value = "";
+  const dir = VIEWS.indexOf(v) > VIEWS.indexOf(view) ? 1 : -1;
+  view = v; flt = F0(); favKindSel = "all"; query = ""; shown = PAGE; favShown = FAV_PAGE; $("q").value = "";
   $("q").placeholder = v === "all" ? "Найти любой предмет" : v === "mine" ? "Найти в избранном" : "Найти в магазине";
   ["tShop", "tAll", "tPacks", "tMine"].forEach((id, i) => $(id).classList.toggle("on", ["shop", "all", "packs", "mine"][i] === v));
   if (v === "all" || v === "packs") loadCatalog();
   if (v === "packs" && !packs) ensurePacks().then(() => { if (view === "packs") render(); });
   haptic("sel"); chips(); render(); window.scrollTo({ top: 0 });
+  moveTabi(true);
+  // содержимое мягко «въезжает» с той стороны, куда переключились
+  const L = $("list"); L.classList.remove("in-l", "in-r"); void L.offsetWidth; L.classList.add(dir > 0 ? "in-r" : "in-l");
 }
 $("tShop").onclick = () => setView("shop");
 $("tAll").onclick = () => setView("all");
@@ -1319,6 +1432,7 @@ $("tPacks").onclick = () => setView("packs");
 $("tMine").onclick = () => setView("mine");
 
 $("list").innerHTML = '<div class="grid">' + '<div class="sk"></div>'.repeat(8) + '</div>';
+moveTabi(false);
 readJSON("data/shop.json?v=" + Math.floor(Date.now() / 60000), f => splash.set(3 + f * 52)).then(async d => {
   splash.lbl("Готовим витрину…");
   const cardImgs = splash.fill(d);
@@ -1350,7 +1464,7 @@ readJSON("data/shop.json?v=" + Math.floor(Date.now() / 60000), f => splash.set(3
 <script>
 // на пк колесо мыши листает ленты «в наборе» и коллекцию вбок
 document.addEventListener("wheel", e => {
-  const r = e.target.closest && e.target.closest(".parts.row");
+  const r = e.target.closest && e.target.closest(".parts.row, .favk, .snav");
   if (!r || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || r.scrollWidth <= r.clientWidth) return;
   const max = r.scrollWidth - r.clientWidth;
   if ((e.deltaY > 0 && r.scrollLeft >= max - 1) || (e.deltaY < 0 && r.scrollLeft <= 0)) return;

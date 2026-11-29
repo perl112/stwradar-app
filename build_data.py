@@ -214,6 +214,11 @@ def pick_img(e, br, nda, imgs, gg, is_b=False) -> str:
     return (nda[0]["image"] if nd_ok else None) or imgs.get("featured") or gg_img or imgs.get("icon") or ""
 
 
+def tile_w(ts) -> int:
+    m = re.match(r"Size_(\d+)_x_(\d+)", ts or "")
+    return int(m.group(1)) if m else 1
+
+
 def fresh_shop() -> dict:
     """магазин меняется в 00:00 UTC, а fortnite-api иногда отдаёт новый на несколько минут позже —
     в первые полчаса после смены ждём свежий (до 20 минут), чтобы не собрать вчерашний"""
@@ -229,6 +234,164 @@ def fresh_shop() -> dict:
         print(f"магазин ещё вчерашний ({day(d['date'])}), жду минуту…")
         time.sleep(60)
     return d
+
+
+# ---------- картинки для уведомлений бота: свой стиль storm radar — «радар засёк предмет»
+NT_W, NT_H = 1200, 720
+
+
+def _font(size):
+    from PIL import ImageFont
+    for f in ("card_font.otf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
+        try:
+            return ImageFont.truetype(f, size)
+        except Exception:
+            pass
+    return ImageFont.load_default()
+
+
+def _hex(h, a=255):
+    h = (h or "#22456a").lstrip("#")[:6]
+    try:
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+    except Exception:
+        return (34, 69, 106, a)
+
+
+def _wrap(draw, text, font, width, lines=2):
+    words, out, cur = text.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if draw.textlength(t, font=font) <= width or not cur:
+            cur = t
+        else:
+            out.append(cur); cur = w
+    if cur:
+        out.append(cur)
+    if len(out) > lines:
+        out = out[:lines]
+        while draw.textlength(out[-1] + "…", font=font) > width and len(out[-1]) > 1:
+            out[-1] = out[-1][:-1]
+        out[-1] += "…"
+    return out
+
+
+def _bolt(d, x, y, s, fill):
+    pts = [(0.58, 0), (0.12, 0.56), (0.46, 0.56), (0.36, 1), (0.88, 0.38), (0.52, 0.38), (0.66, 0)]
+    d.polygon([(x + px * s, y + py * s) for px, py in pts], fill=fill)
+
+
+def _vb(d, cx, cy, r):
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(96, 170, 255, 255), outline=(11, 42, 85, 255), width=max(2, r // 7))
+    d.ellipse((cx - r * .7, cy - r * .7, cx + r * .7, cy + r * .7), outline=(225, 244, 255, 190), width=max(1, r // 10))
+    d.text((cx, cy + 1), "V", font=_font(int(r * 1.15)), fill=(255, 255, 255, 255), anchor="mm")
+
+
+def notify_card(it: dict, dst: Path) -> bool:
+    from PIL import Image, ImageDraw, ImageFilter
+    import math
+    src = Path("site") / (it.get("img") or "")
+    if not src.is_file():
+        return False
+    W, H = NT_W, NT_H
+    c1, c2, rb = _hex(it.get("c1")), _hex(it.get("c2")), _hex(it.get("rb") or it.get("c1"))
+    bg = Image.new("RGBA", (W, H), (6, 14, 27, 255))
+    # свечение цвета предмета слева и холодный свет справа
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); g = ImageDraw.Draw(gl)
+    g.ellipse((-120, -60, 640, 760), fill=c1[:3] + (170,))
+    g.ellipse((640, -260, 1400, 420), fill=(40, 110, 200, 70))
+    bg = Image.alpha_composite(bg, gl.filter(ImageFilter.GaussianBlur(120))).convert("RGB")
+    d = ImageDraw.Draw(bg, "RGBA")   # на RGB-картинке полупрозрачное рисование смешивается правильно
+    # радар: круги и сектор-луч вокруг плитки
+    cx, cy = 300, 372
+    for r in (150, 240, 330, 420, 510):
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(140, 215, 255, 16), width=2)
+    beam = Image.new("RGBA", (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(beam)
+    for k in range(40):
+        a = -70 + k * 1.1
+        bd.pieslice((cx - 520, cy - 520, cx + 520, cy + 520), a, a + 1.2, fill=(140, 215, 255, int(2 + k * 1.3)))
+    bg = Image.alpha_composite(bg.convert("RGBA"), beam.filter(ImageFilter.GaussianBlur(2))).convert("RGB")
+    d = ImageDraw.Draw(bg, "RGBA")
+    # снег
+    import random
+    rnd = random.Random(hash(it.get("id", "")) & 0xffff)
+    for _ in range(70):
+        x, y, s = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(1.2, 3.2)
+        d.ellipse((x - s, y - s, x + s, y + s), fill=(255, 255, 255, rnd.randint(40, 120)))
+    # плитка предмета, слегка наклонённая
+    tw, th = 340, 430
+    tile = Image.new("RGBA", (tw, th))
+    gr = ImageDraw.Draw(tile)
+    for y in range(th):
+        k = y / th
+        gr.line((0, y, tw, y), fill=tuple(int(c1[i] * (1 - k) + c2[i] * k) for i in range(3)) + (255,))
+    try:
+        im = Image.open(src).convert("RGBA")
+        s = max(tw / im.width, th / im.height)
+        im = im.resize((int(im.width * s) + 1, int(im.height * s) + 1), Image.LANCZOS)
+        tile.alpha_composite(im, ((tw - im.width) // 2, 0))
+    except Exception:
+        return False
+    mask = Image.new("L", (tw, th), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, tw - 1, th - 1), 30, fill=255)
+    framed = Image.new("RGBA", (tw + 16, th + 16), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(framed)
+    fd.rounded_rectangle((0, 0, tw + 15, th + 15), 36, fill=rb[:3] + (255,))
+    inner = Image.new("RGBA", (tw, th), (0, 0, 0, 0)); inner.paste(tile, (0, 0), mask)
+    framed.alpha_composite(inner, (8, 8))
+    rot = framed.rotate(-5, resample=Image.BICUBIC, expand=True)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sx, sy = cx - rot.width // 2, cy - rot.height // 2
+    shm = rot.split()[3].point(lambda v: 170 if v > 0 else 0)
+    shadow = Image.new("RGBA", rot.size, (0, 0, 0, 255)); shadow.putalpha(shm)
+    sh.alpha_composite(shadow, (sx + 14, sy + 26))
+    bg = Image.alpha_composite(bg.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(22)))
+    halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(halo).rounded_rectangle((sx, sy, sx + rot.width, sy + rot.height), 40, fill=rb[:3] + (90,))
+    bg = Image.alpha_composite(bg, halo.filter(ImageFilter.GaussianBlur(40)))
+    bg.alpha_composite(rot, (sx, sy))
+    bg = bg.convert("RGB")
+    d = ImageDraw.Draw(bg, "RGBA")
+    # правая часть: метка, название, цена
+    X = 620
+    tag = "РАДАР ЗАСЁК"
+    ft = _font(24)
+    tl = int(d.textlength(tag, font=ft))
+    d.rounded_rectangle((X, 150, X + tl + 70, 198), 24, fill=(255, 214, 70, 255))
+    _bolt(d, X + 16, 158, 32, (40, 26, 0, 255))
+    d.text((X + 54, 174), tag, font=ft, fill=(40, 26, 0, 255), anchor="lm")
+    fn = _font(56 if len(it.get("name") or "") < 22 else 46)
+    lines = _wrap(d, it.get("name") or "", fn, W - X - 50, 3)
+    y = 228
+    for line in lines:
+        d.text((X, y), line, font=fn, fill=(240, 248, 255, 255))
+        y += int(fn.size * 1.15)
+    d.text((X, y + 4), "уже в магазине!", font=_font(40), fill=(140, 215, 255, 255))
+    y += 78
+    fp = _font(44)
+    price = str(it.get("price") or "")
+    pw = int(d.textlength(price, font=fp))
+    d.rounded_rectangle((X, y + 6, X + pw + 98, y + 82), 38, fill=(255, 255, 255, 22), outline=(255, 255, 255, 50), width=2)
+    _vb(d, X + 40, y + 44, 22)
+    d.text((X + 76, y + 44), price, font=fp, fill=(255, 255, 255, 255), anchor="lm")
+    out = it.get("out")
+    if out:
+        try:
+            dd = out[8:10] + "." + out[5:7]
+            d.text((X + pw + 122, y + 44), "до " + dd, font=_font(34), fill=(185, 205, 225, 255), anchor="lm")
+        except Exception:
+            pass
+    # подпись канала
+    try:
+        lg = Image.open("card_logo.png").convert("RGBA").resize((50, 50), Image.LANCZOS)
+        bg.paste(lg, (X, H - 96), lg)
+    except Exception:
+        pass
+    d.text((X + 64, H - 71), "STORM RADAR", font=_font(28), fill=(170, 222, 255, 255), anchor="lm")
+    d.text((X + 64 + int(d.textlength("STORM RADAR", font=_font(28))) + 14, H - 71), "· @stwradar", font=_font(24), fill=(120, 150, 180, 255), anchor="lm")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    bg.convert("RGB").save(dst, "JPEG", quality=86, optimize=True, progressive=True)
+    return True
 
 
 def build_shop() -> dict:
@@ -289,7 +452,11 @@ def build_shop() -> dict:
             "keys": [b.get("id", "") for b in br],
             "n": len(br),
             "order": pos,
-            "sec": (e.get("layout") or {}).get("name") or "",
+            "sec": ((e.get("layout") or {}).get("name") or "").strip(),
+            # как в игровом магазине: размер плитки (Size_2_x_1 — широкая), порядок разделов и место внутри раздела
+            "tw": tile_w(e.get("tileSize")),
+            "sr": (e.get("layout") or {}).get("rank") or 0,
+            "sp": e.get("sortPriority") or 0,
         })
     # зеркалим картинки магазина (каждый день новые) и иконку в-баксов
     jobs, links = [], []
@@ -346,6 +513,21 @@ def build_shop() -> dict:
             except Exception as e:
                 FAILS.append(f"thumb {type(e).__name__} {v}")
     print(f"лёгкие картинки для сетки: {th_n}")
+    # картинки для уведомлений бота (одна на каждый лот магазина)
+    import shutil
+    shutil.rmtree(IMG / "nt", ignore_errors=True)
+    nt_n, t0 = 0, time.time()
+    for it in items:
+        if time.time() - t0 > 240:
+            break   # не дольше 4 минут — без картинки бот просто пришлёт текст
+        dst = IMG / "nt" / f"{safe(it['id'])}.jpg"
+        try:
+            if notify_card(it, dst):
+                it["nt"] = str(dst.relative_to("site")).replace("\\", "/")
+                nt_n += 1
+        except Exception as e:
+            FAILS.append(f"nt {type(e).__name__} {it['id']}")
+    print(f"картинки для уведомлений: {nt_n} за {time.time() - t0:.0f} с")
     return {"date": today.isoformat(), "vbuck": local_or_remote(vb, vbp) if vb else "", "items": items}
 
 
@@ -675,7 +857,7 @@ def main() -> None:
         print(f"⚠ fortnite-api не отдал магазин ({e}) — оставляю тот, что сейчас на сайте; следующий запуск попробует снова")
         API_DOWN["v"] = True
         shop = live_json("shop.json")
-        keep_live_images(shop["items"], ("img", "alt", "th", "tha"))
+        keep_live_images(shop["items"], ("img", "alt", "th", "tha", "nt"))
         keep_live_images([p for it in shop["items"] for p in it.get("parts") or []], ("img",))
     (OUT / "shop.json").write_text(json.dumps(shop, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"магазин: {len(shop['items'])} предметов за {shop['date']}")
