@@ -629,7 +629,7 @@ try {
 const inTg = !!(tg && (INIT || (tg.platform && tg.platform !== "unknown")));
 const canSync = !!INIT;
 // ---------- самообновление: телега любит держать старую версию страницы в кэше
-const BUILD = "2026-11-29g";
+const BUILD = "2026-11-30a";
 fetch("index.html?nocache=" + Date.now(), { cache: "no-store" }).then(r => r.text()).then(t => {
   const m = t.match(/const BUILD = "([^"]+)"/);
   if (m && m[1] !== BUILD) {
@@ -1045,10 +1045,10 @@ function render() {
     const l = shopList();
     if (!fActive() && !query.trim()) {
       const parts = [], used = new Set(), nav = [];
-      const secId = (t, arr) => { const id = "s" + nav.length; nav.push([id, t, arr[0] && (arr[0].c2 || arr[0].c1) || "#22456a"]); return id; };
+      const secId = (t, arr, game) => { const id = "s" + nav.length; nav.push([id, t, arr[0] && (arr[0].c2 || arr[0].c1) || "#22456a", !!game]); return id; };
       const add2 = (t, arr, ico, sub) => { if (arr.length) { const id = secId(t.replace(/<[^>]+>/g, ""), arr); parts.push('<div class="anc" id="' + id + '"></div>' + sec(t, arr.length, ico, sub) + grid(arr, "shop")); arr.forEach(i => used.add(i)); } };
       // раздел из игры: заголовок по центру, плитки разного размера как в игровом магазине
-      const addG = (name, arr) => { if (arr.length) { const id = secId(name, arr); parts.push('<div class="anc" id="' + id + '"></div><div class="gsec"><b>' + esc(name) + '</b><span>' + arr.length + '</span></div>' + grid(arr, "shop", true)); arr.forEach(i => used.add(i)); } };
+      const addG = (name, arr) => { if (arr.length) { const id = secId(name, arr, true); parts.push('<div class="anc" id="' + id + '"></div><div class="gsec"><b>' + esc(name) + '</b><span>' + arr.length + '</span></div>' + grid(arr, "shop", true)); arr.forEach(i => used.add(i)); } };
       add2("Новинки", l.filter(i => i.isNew), "new", "впервые в магазине");
       add2("Вернулись", l.filter(i => i.returned).sort((a, b) => b.days - a.days), "back", "давно не было в магазине");
       // дальше — разделы как в самом игровом магазине (Overwatch, Ритм битвы и т.д.)
@@ -1102,10 +1102,14 @@ function navTick() {
     const vis = navList.filter(n => { const a = document.getElementById(n[0]); return a && a.getBoundingClientRect().top < window.innerHeight - 80; });
     if (vis.length) cur = vis[vis.length - 1];
   }
-  if (cur[0] === navOn) return;
-  navOn = cur[0];
-  setTint(cur[2]);
+  // цвет только у разделов из игры и только когда шапка уже уехала вверх — шапка и вкладки всегда чистые
+  const hdr = document.querySelector("header"), stuck = !hdr || hdr.getBoundingClientRect().bottom < 0;
+  const key = cur[0] + (stuck ? "+" : "-");
+  if (key === navOn) return;
+  navOn = key;
+  setTint(stuck && cur[3] ? cur[2] : null);
   const el = $("snav"), b = el.querySelector('[data-to="' + cur[0] + '"]');
+  if (b && b.classList.contains("on")) return;
   el.querySelectorAll(".on").forEach(x => x.classList.remove("on"));
   if (b) { b.classList.add("on"); const x = b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2; el.scrollTo({ left: Math.max(0, x), behavior: "smooth" }); }
 }
